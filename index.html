@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Demo de Primero: análisis de precios de referencia y calculadora de utilidad neta. Solo lectura, con datos de ejemplo.">
+  <meta name="theme-color" content="#ffffff">
+  <title>Primero — Demo</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --ink: #18181b;
+      --muted: #52525b;
+      --subtle: #71717a;
+      --line: #e4e4e7;
+      --accent: #a21caf;
+      --accent-soft: #fdf4ff;
+      --green: #0f766e;
+      --green-soft: #f0fdfa;
+      --amber: #a16207;
+      --amber-soft: #fefce8;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select { font: inherit; color: inherit; }
+    a { color: inherit; }
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3 { letter-spacing: -.025em; line-height: 1.2; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .container {
+      width: min(920px, calc(100% - 32px));
+      margin-inline: auto;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(250, 250, 250, .9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 58px;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .brand img { width: 26px; height: 26px; border-radius: 7px; }
+    .nav nav { display: flex; gap: 20px; }
+    .nav nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: .88rem;
+      font-weight: 500;
+    }
+    .nav nav a:hover { color: var(--ink); }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 36px;
+    }
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: .75rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: clamp(1.9rem, 4.2vw, 2.75rem);
+      max-width: 680px;
+      margin-bottom: 14px;
+    }
+    .hero p {
+      color: var(--muted);
+      max-width: 580px;
+      font-size: 1.02rem;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 24px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: .88rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: #a1a1aa; }
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .btn-primary:hover { background: #27272a; border-color: #27272a; }
+    .btn-sm { height: 34px; padding: 0 12px; font-size: .82rem; }
+
+    .note {
+      margin-top: 24px;
+      padding: 12px 14px;
+      border-left: 3px solid var(--accent);
+      background: var(--surface);
+      border-radius: 0 8px 8px 0;
+      border-top: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      font-size: .84rem;
+      color: var(--muted);
+    }
+    .note strong { color: var(--ink); }
+
+    /* Sections */
+    section { padding: 36px 0; }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .section-head h2 { font-size: 1.35rem; }
+    .section-head p { color: var(--subtle); font-size: .88rem; margin-top: 4px; }
+
+    /* Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-top {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .card h3 { font-size: .96rem; margin-bottom: 0; }
+    .meta { color: var(--subtle); font-size: .78rem; }
+    .prices {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--bg);
+      border-radius: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .prices span { display: block; color: var(--subtle); font-size: .7rem; }
+    .prices strong { font-size: .9rem; }
+    .prices .profit { color: var(--green); }
+    .card .btn { width: 100%; margin-top: auto; }
+
+    /* Simulator */
+    .sim {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: .8rem; font-weight: 600; color: var(--muted); }
+    .field input, .field select {
+      width: 100%;
+      height: 38px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .form-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 14px;
+      gap: 10px;
+    }
+    .form-error {
+      margin-top: 10px;
+      color: #b91c1c;
+      font-size: .8rem;
+      min-height: 18px;
+    }
+
+    .result-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .result-head small { display: block; color: var(--subtle); font-size: .78rem; }
+    .result-profit {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -.03em;
+      font-variant-numeric: tabular-nums;
+    }
+    .status {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: .72rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .status.ok { background: var(--green-soft); color: var(--green); }
+    .status.warn { background: var(--amber-soft); color: var(--amber); }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      padding: 9px 10px;
+      background: var(--bg);
+      border-radius: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi span { display: block; font-size: .7rem; color: var(--subtle); }
+    .kpi strong { font-size: .95rem; }
+
+    table { width: 100%; border-collapse: collapse; font-size: .83rem; }
+    th, td {
+      padding: 6px 0;
+      border-bottom: 1px solid #f4f4f5;
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 500; }
+    td { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.total th, tr.total td {
+      border-bottom: 0;
+      padding-top: 10px;
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .caption {
+      margin-top: 12px;
+      color: var(--subtle);
+      font-size: .76rem;
+    }
+
+    /* API scope */
+    .scope-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .scope-list li {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: .86rem;
+      color: var(--muted);
+    }
+    .scope-list strong { display: block; color: var(--ink); margin-bottom: 2px; font-size: .88rem; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: .82em;
+      background: var(--bg);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    footer {
+      margin-top: 28px;
+      padding: 24px 0 36px;
+      border-top: 1px solid var(--line);
+      color: var(--subtle);
+      font-size: .8rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .hero { padding: 36px 0 24px; }
+      .grid, .sim, .scope-list { grid-template-columns: 1fr; }
+      .fields { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .nav nav { gap: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#inicio">
+        <img src="assets/icon.svg" alt="" width="26" height="26">
+        <span>Primero</span>
+      </a>
+      <nav aria-label="Navegación principal">
+        <a href="#ejemplos">Ejemplos</a>
+        <a href="#simulador">Simulador</a>
+        <a href="#api">API</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container" id="inicio">
+    <div class="hero">
+      <span class="pill">Demo estática · Solo lectura</span>
+      <h1>Compara precios y calcula el margen real</h1>
+      <p>Herramienta personal para consultar precios públicos de referencia en México y estimar la utilidad neta de una reventa antes de comprar.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="#simulador">Abrir simulador</a>
+        <a class="btn" href="#ejemplos">Ver ejemplos</a>
+      </div>
+      <div class="note" role="note">
+        <strong>Datos ilustrativos:</strong> esta página no consulta Mercado Libre, no pide credenciales ni ejecuta compras, ventas o cambios de precio.
+      </div>
+    </div>
+
+    <section id="ejemplos">
+      <div class="section-head">
+        <div>
+          <h2>Oportunidades de ejemplo</h2>
+          <p>Selecciona una tarjeta para cargarla en el simulador.</p>
+        </div>
+      </div>
+      <div class="grid" id="opportunities-grid"></div>
+      <noscript><p class="caption">Activa JavaScript para usar el simulador.</p></noscript>
+    </section>
+
+    <section id="simulador">
+      <div class="section-head">
+        <div>
+          <h2>Simulador de utilidad neta</h2>
+          <p>Misma fórmula local del proyecto: comisión, cargo fijo, envío, retenciones y empaque.</p>
+        </div>
+      </div>
+
+      <div class="sim">
+        <form class="panel" id="margin-form" novalidate>
+          <div class="fields">
+            <div class="field">
+              <label for="buy-cost">Costo total (MXN)</label>
+              <input id="buy-cost" type="number" min="0.01" step="0.01" value="899" inputmode="decimal" required>
+            </div>
+            <div class="field">
+              <label for="sell-price">Precio de venta (MXN)</label>
+              <input id="sell-price" type="number" min="0.01" step="0.01" value="1799" inputmode="decimal" required>
+            </div>
+            <div class="field full">
+              <label for="listing-type">Publicación</label>
+              <select id="listing-type">
+                <option value="clasica" selected>Clásica (15% estimado)</option>
+                <option value="premium">Premium (19.5% estimado)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="shipping-cost">Envío (MXN)</label>
+              <input id="shipping-cost" type="number" min="0" step="0.01" value="95" inputmode="decimal" required>
+            </div>
+            <div class="field">
+              <label for="packaging-cost">Empaque (MXN)</label>
+              <input id="packaging-cost" type="number" min="0" step="0.01" value="20" inputmode="decimal" required>
+            </div>
+            <div class="field full">
+              <label for="tax-mode">Retenciones</label>
+              <select id="tax-mode">
+                <option value="rfc_new" selected>Nuevo con RFC (ISR 2.5% + IVA 8%)</option>
+                <option value="no_rfc">Sin RFC (ISR 20% + IVA 16%)</option>
+                <option value="used_with_rfc">Usado con RFC (sin retención)</option>
+                <option value="none">Sin retenciones</option>
+              </select>
+            </div>
+          </div>
+          <p class="form-error" id="form-error" role="alert"></p>
+          <div class="form-footer">
+            <button class="btn btn-sm" id="reset-simulator" type="button">Restablecer</button>
+            <span class="meta">Meta demo: ≥ $180 y ≥ 22% ROI</span>
+          </div>
+        </form>
+
+        <div class="panel" aria-label="Resultado del cálculo">
+          <div class="result-head">
+            <div>
+              <small>Utilidad neta estimada</small>
+              <div class="result-profit" id="result-profit">$0.00</div>
+              <small id="result-payout">Depósito neto: $0.00</small>
+            </div>
+            <span class="status ok" id="qualification">Cumple meta</span>
+          </div>
+
+          <div class="kpis">
+            <div class="kpi"><span>ROI</span><strong id="result-roi">0%</strong></div>
+            <div class="kpi"><span>Margen</span><strong id="result-margin">0%</strong></div>
+            <div class="kpi"><span>Diferencial</span><strong id="result-spread">0%</strong></div>
+          </div>
+
+          <table>
+            <tbody>
+              <tr><th scope="row">Venta</th><td id="row-sell">$0.00</td></tr>
+              <tr><th scope="row" id="row-commission-label">Comisión</th><td id="row-commission">−$0.00</td></tr>
+              <tr><th scope="row">Cargo fijo</th><td id="row-fixed">−$0.00</td></tr>
+              <tr><th scope="row">Envío</th><td id="row-shipping">−$0.00</td></tr>
+              <tr><th scope="row">ISR estimado</th><td id="row-isr">−$0.00</td></tr>
+              <tr><th scope="row">IVA estimado</th><td id="row-iva">−$0.00</td></tr>
+              <tr><th scope="row">Compra</th><td id="row-buy">−$0.00</td></tr>
+              <tr><th scope="row">Empaque</th><td id="row-packaging">−$0.00</td></tr>
+              <tr class="total"><th scope="row">Utilidad neta</th><td id="row-profit">$0.00</td></tr>
+            </tbody>
+          </table>
+          <p class="caption">Cálculo estimado en el navegador (retenciones sobre precio / 1.16). Verifica tarifas vigentes antes de operar.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="api">
+      <div class="section-head">
+        <div>
+          <h2>Alcance de la integración</h2>
+          <p>Cómo funciona la aplicación real cuando corre en local.</p>
+        </div>
+      </div>
+      <ul class="scope-list">
+        <li>
+          <strong>Solo lectura</strong>
+          Consulta <code>GET /sites/MLM/search</code> para referencias de precios públicos. No publica, no compra ni modifica precios.
+        </li>
+        <li>
+          <strong>Autenticación oficial</strong>
+          Usa OAuth 2.0 con <code>client_credentials</code>. Las credenciales se guardan solo en el entorno local.
+        </li>
+        <li>
+          <strong>Bajo consumo</strong>
+          Máximo 10 consultas por ejecución completa y caché SQLite local de 12 horas.
+        </li>
+        <li>
+          <strong>Sin rastreadores</strong>
+          Esta demo es 100% estática: sin cookies, sin analítica y sin llamadas a servidores externos.
+        </li>
+      </ul>
+    </section>
+
+    <footer>
+      <span>Primero — herramienta independiente de análisis de precios.</span>
+      <span>Sin afiliación ni aval de Mercado Libre.</span>
+    </footer>
+  </main>
+
+  <script>
+    "use strict";
+
+    const opportunities = [
+      { id: "ssd-nv3", title: "SSD Kingston NV3 1TB NVMe", sku: "SNV3S/1000G", buy: 899, sell: 1799 },
+      { id: "ram-ddr5", title: "RAM Crucial 16GB DDR5", sku: "CT16G56C46U5", buy: 649, sell: 1299 },
+      { id: "dewalt-20v", title: "Rotomartillo DeWalt 20V", sku: "DCD7781-B3", buy: 1199, sell: 2199 },
+      { id: "soundcore-q20", title: "Audífonos Soundcore Q20i", sku: "A3004-BLK", buy: 499, sell: 999 }
+    ];
+
+    const DEFAULTS = Object.freeze({ buy: 899, sell: 1799, listing: "clasica", shipping: 95, packaging: 20, tax: "rfc_new" });
+    const COMMISSIONS = Object.freeze({ clasica: 0.15, premium: 0.195 });
+    const money = new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" });
+    const num = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 2 });
+    const round2 = v => Math.round((v + Number.EPSILON) * 100) / 100;
+    const $ = id => document.getElementById(id);
+
+    function fixedFeeFor(price) {
+      if (price < 99) return 25;
+      if (price < 149) return 30;
+      if (price < 299) return 37;
+      return 0;
+    }
+
+    function taxWithholding(price, mode) {
+      if (mode === "used_with_rfc" || mode === "none") return { isr: 0, iva: 0 };
+      const base = price / 1.16;
+      if (mode === "rfc_new") return { isr: round2(base * 0.025), iva: round2(base * 0.08) };
+      if (mode === "no_rfc") return { isr: round2(base * 0.20), iva: round2(base * 0.16) };
+      return { isr: 0, iva: 0 };
+    }
+
+    function calculateMargin(input) {
+      const rate = COMMISSIONS[input.listing] ?? COMMISSIONS.clasica;
+      const commission = round2(input.sell * rate);
+      const fixedFee = fixedFeeFor(input.sell);
+      const shipping = round2(input.shipping);
+      const packaging = round2(input.packaging);
+      const { isr, iva } = taxWithholding(input.sell, input.tax);
+      const payout = round2(input.sell - commission - fixedFee - shipping - isr - iva);
+      const profit = round2(payout - input.buy - packaging);
+      const margin = round2((profit / input.sell) * 100);
+      const roi = round2((profit / (input.buy + packaging)) * 100);
+      const spread = round2(((input.sell - input.buy) / input.sell) * 100);
+      return { rate, commission, fixedFee, shipping, packaging, isr, iva, payout, profit, margin, roi, spread };
+    }
+
+    function renderOpportunities() {
+      $("opportunities-grid").innerHTML = opportunities.map(item => {
+        const res = calculateMargin({ ...item, listing: "clasica", shipping: 95, packaging: 20, tax: "rfc_new" });
+        return `
+          <article class="card">
+            <div class="card-top">
+              <h3>${item.title}</h3>
+              <div class="meta">${item.sku}</div>
+            </div>
+            <div class="prices">
+              <div><span>Costo</span><strong>${money.format(item.buy)}</strong></div>
+              <div><span>Referencia</span><strong>${money.format(item.sell)}</strong></div>
+              <div><span>Utilidad est.</span><strong class="profit">+${money.format(res.profit)}</strong></div>
+            </div>
+            <button class="btn btn-sm simulate-btn" type="button" data-id="${item.id}">Simular →</button>
+          </article>`;
+      }).join("");
+      document.querySelectorAll(".simulate-btn").forEach(btn => {
+        btn.addEventListener("click", () => loadOpportunity(btn.dataset.id));
+      });
+    }
+
+    function loadOpportunity(id) {
+      const item = opportunities.find(i => i.id === id);
+      if (!item) return;
+      $("buy-cost").value = item.buy;
+      $("sell-price").value = item.sell;
+      $("listing-type").value = "clasica";
+      $("shipping-cost").value = 95;
+      $("packaging-cost").value = 20;
+      $("tax-mode").value = "rfc_new";
+      updateSimulator();
+      $("simulador").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function updateSimulator() {
+      const input = {
+        buy: Number($("buy-cost").value),
+        sell: Number($("sell-price").value),
+        listing: $("listing-type").value,
+        shipping: Number($("shipping-cost").value),
+        packaging: Number($("packaging-cost").value),
+        tax: $("tax-mode").value
+      };
+      const valid = Number.isFinite(input.buy) && Number.isFinite(input.sell) && input.buy > 0 && input.sell > 0 &&
+        Number.isFinite(input.shipping) && Number.isFinite(input.packaging) && input.shipping >= 0 && input.packaging >= 0;
+      if (!valid) {
+        $("form-error").textContent = "Ingresa precios mayores a cero y costos válidos.";
+        return;
+      }
+      $("form-error").textContent = "";
+      const r = calculateMargin(input);
+      $("result-profit").textContent = money.format(r.profit);
+      $("result-payout").textContent = `Depósito neto: ${money.format(r.payout)} MXN`;
+      $("result-roi").textContent = `${num.format(r.roi)}%`;
+      $("result-margin").textContent = `${num.format(r.margin)}%`;
+      $("result-spread").textContent = `${num.format(r.spread)}%`;
+      $("row-sell").textContent = money.format(input.sell);
+      $("row-commission-label").textContent = `Comisión (${num.format(r.rate * 100)}%)`;
+      $("row-commission").textContent = `−${money.format(r.commission)}`;
+      $("row-fixed").textContent = `−${money.format(r.fixedFee)}`;
+      $("row-shipping").textContent = `−${money.format(r.shipping)}`;
+      $("row-isr").textContent = `−${money.format(r.isr)}`;
+      $("row-iva").textContent = `−${money.format(r.iva)}`;
+      $("row-buy").textContent = `−${money.format(input.buy)}`;
+      $("row-packaging").textContent = `−${money.format(r.packaging)}`;
+      $("row-profit").textContent = money.format(r.profit);
+      const ok = r.profit >= 180 && r.roi >= 22;
+      $("qualification").textContent = ok ? "Cumple meta" : "Bajo meta";
+      $("qualification").className = `status ${ok ? "ok" : "warn"}`;
+    }
+
+    $("margin-form").addEventListener("input", updateSimulator);
+    $("margin-form").addEventListener("change", updateSimulator);
+    $("margin-form").addEventListener("submit", e => e.preventDefault());
+    $("reset-simulator").addEventListener("click", () => {
+      $("buy-cost").value = DEFAULTS.buy;
+      $("sell-price").value = DEFAULTS.sell;
+      $("listing-type").value = DEFAULTS.listing;
+      $("shipping-cost").value = DEFAULTS.shipping;
+      $("packaging-cost").value = DEFAULTS.packaging;
+      $("tax-mode").value = DEFAULTS.tax;
+      updateSimulator();
+    });
+
+    renderOpportunities();
+    updateSimulator();
+  </script>
+</body>
+</html>
